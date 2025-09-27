@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Story - Online Story Creation</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Trebuchet MS', Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f8;
+    }
+
+    .navbar {
+      background-color: #6C5CE7;
+    }
+
+    .navbar-brand {
+      font-size: 30px;
+      font-weight: bold;
+      color: #F9E79F !important;
+    }
+
+    .nav-link {
+      color: #fff !important;
+      padding: 10px 20px;
+      transition: 0.3s;
+    }
+
+    .nav-link:hover {
+      color: #FDCB6E !important;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .active {
+      color: rgb(255, 187, 0) !important;
+    }
+
+    footer {
+      background-color: #6C5CE7;
+      padding: 15px 0;
+      color: #fff;
+      text-align: center;
+    }
+
+    @media (max-width: 576px) {
+      .navbar-brand {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('author_dashboard_page') }}">
+        <i class="bi bi-journal-text me-2"></i>StoryHour
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto fw-semibold">
+          {% if 'user_id' in session %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('author_dashboard_page') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('search_page') }}">Search a Story</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('add_story') }}">Add a Story</a></li>
+          <li class="nav-item dropdown">
+           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">{{
+                  session['username'] }}</a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item " href="{{ url_for('profile') }}">Profile</a>
+              </li>
+              <li><a class="dropdown-item" href="{{ url_for('edit_account_page') }}">Edit Account</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('change_password_page') }}">Change Password</a></li>
+              <li>
+                <hr class="dropdown-divider">
+              </li>
+              <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Login</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('signup') }}">Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <!-- Search Form -->
+  <div class="card m-3 p-3">
+    <h2>Search Story</h2>
+    <form id="searchForm" class="d-flex mt-3">
+      <input type="text" name="query" id="searchInput" class="form-control me-2" placeholder="Enter story title" />
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </div>
+
+  <!-- Results -->
+  <div class="container mt-4 card" id="resultsContainer">
+    <p class="text-center text-muted">Search results will appear here...</p>
+  </div>
+
+  <footer>
+    <h6>© 2025 StoryHour</h6>
+    <small>All rights reserved</small>
+  </footer>
+
+  <script>
+    const searchForm = document.getElementById('searchForm');
+    const resultsContainer = document.getElementById('resultsContainer');
+
+    searchForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const query = document.getElementById('searchInput').value.trim();
+      if (!query) return;
+
+      resultsContainer.innerHTML = `<p class="text-center text-muted">Searching...</p>`;
+
+      try {
+        const res = await fetch(`/search?query=${encodeURIComponent(query)}`);
+        const data = await res.json();
+
+        if (!data.results || data.results.length === 0) {
+          resultsContainer.innerHTML = `<p class="text-center text-muted">No stories found</p>`;
+          return;
+        }
+
+        let tableHTML = `
+          <table class="table text-center align-middle">
+            <thead>
+              <tr>
+                <th>Story Title</th>
+                <th>Author</th>
+                <th>Genre</th>
+                <th>View</th>
+                <th>Update</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        data.results.forEach(story => {
+          tableHTML += `
+            <tr>
+              <td>${story.title}</td>
+              <td>${story.author}</td>
+              <td>${story.genre}</td>
+              <td><a href="/view_story/${story.story_id}" class="btn btn-success btn-sm">View</a></td>
+              <td><a href="/edit_story_page/${story.story_id}" class="btn btn-warning btn-sm">Update</a></td>
+              <td><a href="/delete_story/${story.story_id}" onclick="return confirm('Are you sure to delete the story?')" class="btn btn-danger btn-sm">Delete</a></td>
+            </tr>
+          `;
+        });
+
+        tableHTML += `</tbody></table>`;
+        resultsContainer.innerHTML = tableHTML;
+
+      } catch (err) {
+        resultsContainer.innerHTML = `<p class="text-center text-danger">Error fetching results</p>`;
+        console.error(err);
+      }
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

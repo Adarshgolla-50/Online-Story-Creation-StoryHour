@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - Online Story Creation</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css" rel="stylesheet" />
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Trebuchet MS', Arial, sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+    }
+
+    * {
+      transition: all 0.5s ease-in-out;
+    }
+
+    .navbar {
+      background: transparent;
+      /* make it transparent */
+      box-shadow: none;
+      border: none;
+      position: absolute;
+      /* sits on top of hero */
+      width: 100%;
+      z-index: 10;
+    }
+
+
+
+    .navbar-brand {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .nav-link {
+      color: #fff !important;
+      padding: 10px 20px;
+    }
+
+    .nav-link:hover {
+      color: #FDCB6E !important;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Hero */
+    /* Navbar */
+
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #6C5CE7, #5A4CD2);
+      /* ONE gradient */
+      color: #fff;
+      text-align: center;
+      padding: 160px 20px 100px;
+      /* extra top padding so hero content doesn't hide under navbar */
+      margin: 0;
+      position: relative;
+    }
+
+
+    .hero h1,
+    .hero p,
+    .btn-hero {
+      opacity: 0;
+      animation: fadeInUp 1.6s ease-in-out forwards;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: bold;
+      animation-delay: 0.2s;
+    }
+
+    .hero h1 span {
+      border-right: 2px solid white;
+      padding-right: 5px;
+      animation: typing 3s steps(30, end), blink 0.8s infinite;
+      display: inline-block;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      margin: 20px 0 30px;
+      animation-delay: 0.5s;
+    }
+
+    .btn-hero {
+      background: #FDCB6E;
+      color: #6C5CE7;
+      font-weight: bold;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      animation-delay: 0.8s;
+    }
+
+    .btn-hero:hover {
+      transform: scale(1.08);
+      background: #e6b54f;
+      color: #fff;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes typing {
+      from {
+        width: 0;
+      }
+
+      to {
+        width: 49%;
+      }
+    }
+
+    @keyframes blink {
+      50% {
+        border-color: transparent;
+      }
+    }
+
+    /* Divider */
+    .wave svg {
+      width: 100%;
+      height: 80px;
+    }
+
+    /* Features */
+    .features {
+      padding: 60px 20px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .features h2 {
+      font-weight: bold;
+      color: #6C5CE7;
+      margin-bottom: 50px;
+    }
+
+    .feature-box {
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+      margin: 15px 0;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    .feature-box i {
+      font-size: 40px;
+      color: #6C5CE7;
+      margin-bottom: 15px;
+    }
+
+    /* Animation when visible */
+    .feature-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feature-box:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.15);
+    }
+
+    .feature-box:hover i {
+      transform: scale(1.15);
+      color: #FDCB6E;
+    }
+
+    /* Featured Stories */
+    .featured-stories {
+      padding: 60px 20px;
+      background: #f4f4f9;
+    }
+
+    .featured-stories h2 {
+      text-align: center;
+      margin-bottom: 40px;
+      font-weight: bold;
+      color: #6C5CE7;
+    }
+
+    .story-card {
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      margin: 10px;
+      text-align: center;
+    }
+
+    .story-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .story-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .story-info {
+      padding: 15px;
+    }
+
+    .story-info h5 {
+      margin: 5px 0;
+      font-weight: bold;
+      color: #6C5CE7;
+    }
+
+    .story-info p {
+      margin: 0;
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    /* Get Started */
+    .get-started {
+      padding: 80px 20px;
+      background: #FDCB6E;
+      text-align: center;
+    }
+
+    .get-started h2 {
+      color: #6C5CE7;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .get-started p {
+      color: #444;
+      margin-bottom: 30px;
+    }
+
+    .get-started .btn {
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-weight: bold;
+      margin: 0 10px;
+    }
+
+    .get-started .btn:hover {
+      transform: scale(1.08);
+    }
+
+    .btn-dark:hover {
+      background: #5a4cd2 !important;
+      color: #fff;
+    }
+
+    .btn-outline-dark:hover {
+      background: #6C5CE7 !important;
+      border-color: #6C5CE7 !important;
+      color: #fff !important;
+    }
+
+    /* Footer */
+    footer {
+      background: #6C5CE7;
+      color: #fff;
+      text-align: center;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('home') }}">
+        <i class="bi bi-journal-text me-2"></i>StoryHour
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto fw-semibold">
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('home') }}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('public_all_stories_page') }}">All Stories</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+          </li>
+
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1><span>Unleash Your Creativity</span></h1>
+      <p>Create, share, and explore amazing stories with our community.</p>
+      <a href="{{ url_for('public_all_stories_page') }}" class="btn btn-hero">Explore Stories</a>
+    </div>
+  </section>
+
+  <div class="wave">
+    <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+      <path d="M0,0 C360,100 1080,0 1440,100 L1440,0 L0,0 Z" fill="#fff"></path>
+    </svg>
+  </div>
+
+  <!-- Features -->
+  <section class="features container">
+    <h2>Why Choose Our Platform?</h2>
+    <div class="row">
+      <div class="col-md-4">
+        <div class="feature-box">
+          <i class="bi bi-pencil-square"></i>
+          <h4>Create Stories</h4>
+          <p>Write and publish your own stories easily with our intuitive editor.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-box">
+          <i class="bi bi-people"></i>
+          <h4>Join Community</h4>
+          <p>Connect with other storytellers and share feedback to grow your skills.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-box">
+          <i class="bi bi-book"></i>
+          <h4>Explore Stories</h4>
+          <p>Discover amazing stories across different genres and authors.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Stories -->
+  <section class="featured-stories container">
+    <h2>Featured Stories</h2>
+    <div class="featured-carousel" id="featuredStoriesContainer">
+      <p class="text-center text-muted">Loading featured stories...</p>
+    </div>
+  </section>
+
+  <!-- Get Started -->
+  <section class="get-started">
+    <div class="container">
+      <h2>Get Started Today</h2>
+      <p>Join our community, create your own stories, and explore amazing content from other storytellers.</p>
+      <a href="{{ url_for('signup') }}" class="btn btn-dark">Sign Up</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline-dark">Login</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <h6>© 2025 StoryHour</h6>
+    <small>All rights reserved</small>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>
+  <script>
+    async function fetchFeaturedStories() {
+      const container = document.getElementById("featuredStoriesContainer");
+      try {
+        const res = await fetch(`/featured_stories`);
+        const data = await res.json();
+
+        container.innerHTML = "";
+        if (!data.stories || data.stories.length === 0) {
+          container.innerHTML = `<p class="text-center fst-italic">No featured stories found</p>`;
+          return;
+        }
+
+        data.stories.forEach(story => {
+          const card = document.createElement("div");
+          card.className = "story-card";
+          card.innerHTML = `
+            <a href="/public_story/${story.story_id}" class="text-decoration-none">
+            ${story.filename ? `<img src="/static/uploads/${story.filename}" alt="Story Image">` : ''}
+            <div class="story-info">
+              <h5>${story.title}</h5>
+              <p>by ${story.author}</p>
+            </div>
+            </a>`;
+          container.appendChild(card);
+        });
+
+        $('.featured-carousel').slick({
+          slidesToShow: 3,
+          slidesToScroll: 1,
+          infinite: true,
+          autoplay: true,
+          autoplaySpeed: 1000,
+          speed: 700,
+          fade: false,
+          cssEase: "ease-in-out",
+          arrows: true,
+          dots: true,
+          responsive: [
+            { breakpoint: 992, settings: { slidesToShow: 2 } },
+            { breakpoint: 768, settings: { slidesToShow: 1 } }
+          ]
+        });
+
+      } catch (err) {
+        container.innerHTML = `<p class="text-center text-danger">Error loading stories</p>`;
+        console.error(err);
+      }
+    }
+
+    window.onload = fetchFeaturedStories;
+
+    // Intersection Observer for Features Section
+    document.addEventListener("DOMContentLoaded", () => {
+      const featureBoxes = document.querySelectorAll(".feature-box");
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+            observer.unobserve(entry.target); // Animate only once
+          }
+        });
+      }, { threshold: 0.2 });
+
+      featureBoxes.forEach(box => observer.observe(box));
+    });
+  </script>
+</body>
+
+</html>

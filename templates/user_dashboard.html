@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Stories - StoryHour</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+    /* Base Styles */
+    * { font-family: 'Inter', 'Trebuchet MS', Arial, sans-serif; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    body { display: flex; flex-direction: column; min-height: 100vh; background-color: #f9f9fb; }
+    main { flex: 1; padding-top: 70px; }
+
+    /* Navbar */
+    .navbar { background: linear-gradient(90deg,#6C5CE7,#a29bfe); }
+    .navbar-brand { font-weight: 700; font-size: 26px; }
+    .nav-link { color: #fff !important; transition: 0.3s; }
+    .nav-link:hover { color: #ffeaa7 !important; background: rgba(255,255,255,0.1); border-radius: 5px; }
+
+    /* Search Section */
+    .search-section { background: #ffffff; border-radius: 20px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
+    .search-section h1 { font-weight: 700; }
+    .input-group input { border-radius: 50px; }
+
+    /* Weather Card */
+    .weather-title { text-align:center; font-weight:600; font-size:1.25rem; }
+    #weather table { width:100%; font-size:0.95rem; }
+
+    /* Story Cards */
+    .story-card { 
+      margin-bottom: 25px; border-radius: 15px; overflow:hidden; 
+      transition: transform 0.3s, box-shadow 0.3s; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08); display:flex; flex-direction:column;
+      background:#fff; position: relative;
+    }
+    .story-card:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(0,0,0,0.15); }
+    .story-card img { height: 180px; object-fit: cover; }
+    .card-body { padding: 1rem; flex-grow:1; }
+    .story-title { font-weight:600; font-size:1.1rem; margin-bottom:0.3rem; }
+    .story-author { font-size:0.85rem; color:#6c757d; margin-bottom:0.5rem; }
+    .story-preview { font-size:0.9rem; color:#495057; height:60px; overflow:hidden; position:relative; }
+    .story-preview::after { content:""; position:absolute; bottom:0; left:0; width:100%; height:20px; background: linear-gradient(transparent,#fff); }
+
+    /* Card Footer */
+    .card-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:5px; padding:0.75rem 1rem; border-top:1px solid #eee; }
+    .btn-like, .btn-comment { display:flex; align-items:center; gap:4px; border:none; background:none; cursor:pointer; font-size:1rem; transition:0.3s; }
+    .btn-like.liked i { color:#e74c3c; transform: scale(1.2); }
+    .btn-comment i { color:#6c757d; }
+
+    .btn-read { font-size:0.85rem; font-weight:600; border-radius:25px; padding:0.4rem 1rem; transition:0.3s; }
+    .btn-read:hover { background-color:#6C5CE7; color:#fff; }
+
+    /* Comment Panel */
+    .comment-panel { position:absolute; bottom:0; left:0; right:0; background:#f8f9fa; padding:10px; max-height:220px; overflow-y:auto; border-top:1px solid #ddd; display:none; border-radius:0 0 15px 15px; z-index: 10; }
+    .comment-panel input { font-size:0.85rem; width:100%; border-radius:25px; padding:0.3rem 0.8rem; border:1px solid #ccc; margin-top:5px; }
+    .comments-list { font-size:0.85rem; color:#495057; max-height:150px; overflow-y:auto; margin-bottom:5px; }
+
+    /* Footer */
+    footer { background:#6C5CE7; padding:15px 0; text-align:center; color:#fff; }
+    footer h6 { margin:0; color:#ffeaa7; font-weight:500; }
+    footer small { color:#dfe6e9; }
+
+    /* Loading Spinner */
+    .loading-spinner { display:none; text-align:center; padding:3rem; }
+
+    @media (max-width:768px){
+      .story-card img { height:150px; }
+      .story-preview { height:50px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('user_dashboard_page') }}"><i class="bi bi-journal-text me-2"></i>StoryHour</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto fw-semibold align-items-center">
+          {% if 'user_id' in session %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('user_dashboard_page') }}">Browse Stories</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">{{ session['username'] }}</a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{{ url_for('profile') }}">Profile</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('edit_account_page') }}">Edit Account</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('change_password_page') }}">Change Password</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">Logout</a></li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Login</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('signup') }}">Sign Up</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Search -->
+    <div class="container my-4 py-4 search-section">
+      <div class="text-center">
+        <h1 class="display-5 text-primary"><i class="bi bi-book-half me-2"></i>Discover Stories</h1>
+        <p class="lead text-muted mb-4">Welcome {{ session['username'] }}!</p>
+        <div class="row justify-content-center">
+          <div class="col-md-8 col-lg-6">
+            <div class="input-group input-group-lg shadow-sm">
+              <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-primary"></i></span>
+              <input type="search" class="form-control border-start-0" placeholder="Search stories..." id="searchInput">
+              <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()"><i class="bi bi-x-circle"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weather -->
+    <div class="container mb-4">
+      <div class="card shadow-sm p-3 rounded">
+        <div class="card-body">
+          <h4 class="weather-title"><i class="bi bi-cloud-sun me-2"></i>Current Weather</h4>
+          <div id="weather" class="p-3 rounded bg-white shadow-sm">Loading weather...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stories -->
+    <div class="loading-spinner" id="loadingSpinner">
+      <div class="spinner-border text-primary"></div>
+      <p class="mt-2 text-muted">Loading stories...</p>
+    </div>
+
+    <div class="container" id="storiesContainer">
+      <div class="row" id="storiesGrid"></div>
+      <div class="d-flex justify-content-center mt-4" id="paginationContainer"></div>
+    </div>
+
+    <div class="container text-center py-5" id="noStoriesMessage" style="display: none;">
+      <i class="bi bi-journal-x display-1 text-muted mb-3"></i>
+      <h5 class="text-muted">No stories found</h5>
+      <p class="text-secondary">Try adjusting your search or browse all stories.</p>
+    </div>
+  </main>
+
+  <footer>
+    <h6>© 2025 StoryHour</h6>
+    <small>All rights reserved</small>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const weatherDiv = document.getElementById('weather');
+    const userCity = "{{ session.get('city','') }}";
+
+    async function fetchWeather(city) {
+      if(!city) return;
+      try{
+        const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}`);
+        const geoData = await geo.json();
+        if(!geoData.results) return;
+        const { latitude, longitude } = geoData.results[0];
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`);
+        const data = await res.json();
+        if(data.current_weather){
+          const w = data.current_weather;
+          weatherDiv.innerHTML = `<table class="table table-borderless text-center mb-0">
+            <tr>
+              <td>🌡 <strong>${w.temperature}°C</strong></td>
+              <td>💨 <strong>${w.windspeed} km/h</strong></td>
+              <td>🧭 <strong>${w.winddirection}°</strong></td>
+              <td>🕒 ${new Date(w.time).toLocaleString()}</td>
+            </tr></table>`;
+        }
+      } catch(e){ weatherDiv.innerHTML='<p class="text-danger">Error loading weather</p>'; }
+    }
+    if(userCity) fetchWeather(userCity);
+
+    let currentPage=1, currentQuery='', debounceTimeout=null;
+
+    async function loadStories(page=1, query=''){
+      document.getElementById('loadingSpinner').style.display='block';
+      try{
+        let url = query ? `/search_story?q=${encodeURIComponent(query)}&page=${page}` : `/public_stories?page=${page}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        displayStories(data.stories); displayPagination(data.total_pages, data.page);
+        currentPage = data.page; currentQuery=query;
+      }catch(e){ console.error(e); showNoStories(); }
+      document.getElementById('loadingSpinner').style.display='none';
+    }
+
+    function displayStories(stories){
+      const grid = document.getElementById('storiesGrid');
+      if(!stories || stories.length===0) return showNoStories();
+      document.getElementById('noStoriesMessage').style.display='none';
+      grid.innerHTML = stories.map(story=>`
+        <div class="col-md-6 col-lg-4">
+          <div class="story-card position-relative">
+            ${story.filename?`<img src="/static/uploads/${story.filename}" alt="${story.title}">`:''}
+            <div class="card-body">
+              <div class="story-title">${story.title}</div>
+              <div class="story-author">by ${story.author}</div>
+              <div class="story-preview">${story.first_line || (story.story?story.story.substring(0,100)+'...':'')}</div>
+            </div>
+            <div class="card-footer">
+              <button class="btn-like ${story.liked_by_user?'liked':''}" onclick="toggleLike(${story.story_id},this)">
+                <i class="bi ${story.liked_by_user?'bi-heart-fill text-danger':'bi-heart'}"></i> <span class="like-count">${story.likes||0}</span>
+              </button>
+              <button class="btn-comment" onclick="toggleComments(${story.story_id}, '${story.title.replace(/'/g,"\\'")}')">
+                <i class="bi bi-chat"></i> <span class="comment-count">${story.comments_count||0}</span>
+              </button>
+              <a href="/user_story/${story.story_id}" class="btn btn-sm btn-outline-primary btn-read">Read</a>
+            </div>
+            <div class="comment-panel" id="comments-panel-${story.story_id}">
+              <div class="comments-list" id="comments-${story.story_id}"></div>
+              <input type="text" placeholder="Add a comment..." onkeypress="submitComment(event,${story.story_id},this)">
+            </div>
+          </div>
+        </div>
+      `).join('');
+      stories.forEach(story=>loadComments(story.story_id, story.title));
+    }
+
+    function displayPagination(total, active){
+      const cont = document.getElementById('paginationContainer'); cont.innerHTML='';
+      if(total<=1) return;
+      for(let i=1;i<=total;i++){
+        const btn = document.createElement('button'); btn.className=`btn btn-sm mx-1 ${i===active?'btn-primary':'btn-outline-primary'}`;
+        btn.textContent=i; btn.onclick = ()=>loadStories(i,currentQuery); cont.appendChild(btn);
+      }
+    }
+
+    function showNoStories(){
+      document.getElementById('noStoriesMessage').style.display='block';
+      document.getElementById('storiesGrid').innerHTML='';
+    }
+
+    document.getElementById('searchInput').addEventListener('input', e=>{
+      clearTimeout(debounceTimeout);
+      debounceTimeout = setTimeout(()=>loadStories(1, e.target.value.trim()),500);
+    });
+
+    function clearSearch(){ document.getElementById('searchInput').value=''; loadStories(1,''); }
+
+    async function toggleLike(id, btn){
+      try{
+        const res = await fetch(`/like_story/${id}`, { method:'POST' });
+        const data = await res.json();
+        const icon = btn.querySelector('i'); const count = btn.querySelector('.like-count');
+        if(data.liked){ btn.classList.add('liked'); icon.className='bi bi-heart-fill text-danger'; } 
+        else{ btn.classList.remove('liked'); icon.className='bi bi-heart'; }
+        count.textContent=data.likes;
+      }catch(e){ console.error(e); }
+    }
+
+    function toggleComments(id, title){
+      const panel = document.getElementById(`comments-panel-${id}`);
+      panel.style.display = panel.style.display==='none'?'block':'none';
+      if(panel.style.display==='block') loadComments(id, title);
+    }
+
+    async function submitComment(e, id, input){
+      if(e.key!=='Enter') return;
+      const comment = input.value.trim(); if(!comment) return;
+      try{
+        const form = new FormData(); form.append('comment', comment);
+        const res = await fetch(`/comment_story/${id}`, { method:'POST', body: form });
+        const data = await res.json();
+        if(data.success){ input.value=''; loadComments(id); 
+          const card = document.getElementById(`comments-panel-${id}`).closest('.story-card'); 
+          const commentCount = card.querySelector('.comment-count'); if(commentCount) commentCount.textContent=data.comments_count; 
+        }
+      }catch(err){ console.error(err); }
+    }
+
+    async function loadComments(id, title=''){
+      try{
+        const res = await fetch(`/get_comments/${id}`);
+        const data = await res.json();
+        const div = document.getElementById(`comments-${id}`);
+        div.innerHTML = `<div class="fw-semibold mb-1">${title}</div>` + 
+                        data.comments.map(c=>`<small><strong>${c.username}:</strong> ${c.comment}</small><br>`).join('');
+      }catch(e){ console.error(e); }
+    }
+
+    // Close comments when clicking outside
+    document.addEventListener('click', function(e){
+      const panels = document.querySelectorAll('.comment-panel');
+      panels.forEach(panel => {
+        if(panel.style.display==='block' && !panel.contains(e.target) && !panel.closest('.story-card').contains(e.target)){
+          panel.style.display = 'none';
+        }
+      });
+    });
+
+    loadStories();
+  </script>
+</body>
+</html>

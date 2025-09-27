@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Online Story Creation</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Trebuchet MS', Arial, sans-serif;
+    }
+
+    body {
+      background-color: #dfe0e1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .navbar {
+      background-color: #6C5CE7;
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+    }
+
+    .nav-link {
+      color: #fff !important;
+      font-weight: 600;
+    }
+
+    .nav-link:hover {
+      color: #FDCB6E !important;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .card {
+      border-radius: 10px;
+      border: 1px solid #575656;
+      box-shadow: 2px 2px 10px rgba(61, 66, 68, 0.7);
+      background: #e6e1e1;
+      max-width: 400px;
+      margin: 40px auto;
+      padding: 14px;
+    }
+
+    .btn-primary {
+      background-color: #6C5CE7;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background-color: #5A4CD2;
+    }
+
+    .form-control {
+      border: 1px solid #b8b6b6;
+      border-radius: 8px;
+      padding: 8px 12px;
+      width: 100%;
+      background: #fff;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      border-color: #5a4ed0;
+      box-shadow: 0 0 5px rgba(108, 92, 231, 0.5);
+    }
+
+    .text-danger {
+      font-size: 13px;
+    }
+
+    input.is-invalid {
+      border-color: red;
+    }
+
+    footer {
+      background-color: #6C5CE7;
+      margin-top: auto;
+      text-align: center;
+      padding: 15px 0;
+    }
+
+    footer h6 {
+      color: #e9fe2b;
+      margin: 0;
+    }
+
+    footer small {
+      color: #f0f32f;
+    }
+
+    @media (max-width:576px) {
+      .navbar-brand {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('home') }}"><i class="bi bi-journal-text me-2"></i>StoryHour</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#loginNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="loginNavbar">
+        <ul class="navbar-nav fw-semibold">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('signup') }}">Sign Up</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Login Form -->
+  <div class="container">
+    <div class="card">
+      <h3 class="text-center mb-4">Login</h3>
+      <div id="alertContainer"></div>
+      <form id="loginForm" novalidate>
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <input type="text" name="username" id="username" class="form-control" placeholder="Enter your username">
+          <span class="text-danger" id="usernameError"></span>
+        </div>
+
+        <div class="mb-3 position-relative">
+          <label for="password" class="form-label">Password</label>
+          <input type="password" name="password" id="password" class="form-control" placeholder="Enter your password">
+          <i class="bi bi-eye-slash" id="togglePassword"
+             style="position:absolute; top:38px; right:12px; cursor:pointer;"></i>
+          <span class="text-danger" id="passwordError"></span>
+        </div>
+
+        <!-- Text CAPTCHA -->
+        <div class="mb-3">
+          <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+            <label class="form-label mb-0">Enter the Captcha :</label>
+            <span id="captchaText" class="fw-bold fs-5 p-1 border rounded"
+              style="user-select:none; background:#f0f0f0;"></span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" style="font-size: 0.7rem;"
+              id="refreshCaptcha">⟳</button>
+          </div>
+          <input type="text" name="captcha" id="captchaInput" class="form-control"
+            placeholder="Enter the captcha text shown above">
+          <span class="text-danger" id="captchaError"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Login</button>
+
+        <!-- Forgot Password -->
+        <div class="text-center mt-2">
+          <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+        </div>
+      </form>
+      <p class="text-center mt-3">Don’t have an account? <a href="{{ url_for('signup') }}">Sign Up</a></p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <h6>© 2025 Online Story Creation</h6>
+    <small>All rights reserved</small>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    async function loadCaptcha() {
+      try {
+        const res = await fetch('{{ url_for("generate_captcha") }}');
+        const data = await res.json();
+        document.getElementById('captchaText').textContent = data.captcha;
+      } catch (err) {
+        console.error("Failed to load CAPTCHA", err);
+      }
+    }
+
+    document.getElementById('refreshCaptcha').addEventListener('click', loadCaptcha);
+    setInterval(loadCaptcha, 25000);
+    loadCaptcha();
+
+    const form = document.getElementById('loginForm');
+    const alertContainer = document.getElementById('alertContainer');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertContainer.innerHTML = '';
+
+      // Clear previous error messages
+      ['usernameError', 'passwordError', 'captchaError'].forEach(id => {
+        document.getElementById(id).textContent = '';
+      });
+      ['username', 'password', 'captchaInput'].forEach(id => {
+        document.getElementById(id).classList.remove('is-invalid');
+      });
+
+      // Get input values
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const captcha = document.getElementById('captchaInput').value.trim();
+      const captchaText = document.getElementById('captchaText').textContent.trim();
+
+      let isValid = true;
+
+      // Validate username
+      if (username === '') {
+        document.getElementById('usernameError').textContent = 'Username is required.';
+        document.getElementById('username').classList.add('is-invalid');
+        isValid = false;
+      }
+
+      // Validate password
+      if (password === '') {
+        document.getElementById('passwordError').textContent = 'Password is required.';
+        document.getElementById('password').classList.add('is-invalid');
+        isValid = false;
+      }
+
+      // Validate captcha
+      if (captcha === '') {
+        document.getElementById('captchaError').textContent = 'Captcha is required.';
+        document.getElementById('captchaInput').classList.add('is-invalid');
+        isValid = false;
+      } else if (captcha !== captchaText) {
+        document.getElementById('captchaError').textContent = 'Captcha does not match.';
+        document.getElementById('captchaInput').classList.add('is-invalid');
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      // Submit 
+      const formData = new FormData(form);
+      try {
+        const res = await fetch('{{ url_for("login") }}', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          window.location.href = data.redirect_url;
+        } else if (data.error) {
+          alertContainer.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+          loadCaptcha(); // refresh captcha on error
+        }
+      } catch (err) {
+        console.error(err);
+        alertContainer.innerHTML = `<div class="alert alert-danger">Server error. Try again later.</div>`;
+        loadCaptcha(); // refresh captcha on error
+      }
+    });
+
+    // Password eye toggle
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('password');
+
+    togglePassword.addEventListener('click', () => {
+      const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordField.setAttribute('type', type);
+      togglePassword.classList.toggle('bi-eye');
+      togglePassword.classList.toggle('bi-eye-slash');
+    });
+  </script>
+</body>
+
+</html>

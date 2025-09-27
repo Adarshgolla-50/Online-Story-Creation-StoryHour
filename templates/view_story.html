@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Read Story - StoryHour</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Trebuchet MS', Arial, sans-serif;
+      background-color: #f4f6f8;
+    }
+
+    .navbar {
+      background-color: #6C5CE7;
+    }
+
+    .navbar-brand {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .nav-link {
+      color: #fff !important;
+      padding: 10px 20px;
+      transition: 0.3s;
+    }
+
+    .nav-link:hover {
+      color: #FDCB6E !important;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .story-box {
+      margin: 100px auto 40px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      max-width: 1000px;
+      position: relative;
+    }
+
+    .story-box h2 {
+      color: #6C5CE7;
+      font-weight: bold;
+    }
+
+    .story-box p {
+      color: #333;
+    }
+
+    .img-fluid {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    footer {
+      background-color: #6C5CE7;
+      padding: 15px 0;
+      color: #fff;
+      text-align: center;
+    }
+
+    @media (max-width:768px) {
+      .story-box {
+        padding: 15px;
+      }
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: #fff;
+        margin: 0;
+      }
+
+      .navbar,
+      footer {
+        display: none !important;
+      }
+
+      .story-box {
+        margin: 0;
+        padding: 20px;
+        box-shadow: none;
+        max-width: 100%;
+        width: 100%;
+        font-size: 12pt;
+        page-break-after: auto;
+        page-break-before: auto;
+        page-break-inside: avoid;
+      }
+
+      .story-box img {
+        max-width: 100%;
+        height: auto;
+        page-break-inside: avoid;
+      }
+
+      .story-box h2,
+      .story-box p {
+        page-break-inside: avoid;
+      }
+
+      /* Remove link URLs */
+      a[href]:after {
+        content: none !important;
+      }
+
+      body::after {
+        content: "";
+      }
+
+      #storyContainer button {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="{{ url_for('author_dashboard_page') }}">
+        <i class="bi bi-journal-text me-2" style="font-size: 1.5rem;"></i>StoryHour
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto fw-semibold">
+          {% if 'user_id' in session %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('author_dashboard_page') }}"><i
+                class="bi bi-house-door-fill me-1"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('add_story') }}"><i
+                class="bi bi-pencil-square me-1"></i> Add a Story</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle me-1"></i>{{ session['username'] }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="bi bi-person me-1"></i> Profile</a>
+              </li>
+              <li><a class="dropdown-item" href="{{ url_for('edit_account_page') }}"><i class="bi bi-pencil me-1"></i>
+                  Edit Account</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('change_password_page') }}"><i class="bi bi-key me-1"></i>
+                  Change Password</a></li>
+              <li>
+                <hr class="dropdown-divider">
+              </li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i
+                    class="bi bi-box-arrow-right me-1"></i> Logout</a></li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}"><i
+                class="bi bi-box-arrow-in-right me-1"></i> Login</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('signup') }}"><i class="bi bi-person-plus me-1"></i>
+              Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Story Container -->
+  <div class="story-box" id="storyContainer">
+    <p class="text-center text-muted">Loading story...</p>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <h6>© 2025 StoryHour</h6>
+    <small>All rights reserved</small>
+  </footer>
+
+  <script>
+    async function loadStory() {
+      const storyId = "{{ story_id }}";
+      const container = document.getElementById('storyContainer');
+
+      try {
+        const res = await fetch(`/view_story/${storyId}`, {
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+        const story = await res.json();
+
+        if (!story || story.error) {
+          container.innerHTML = `<p class="text-danger text-center">Story not found.</p>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="text-center mb-3">
+            <h2>${story.title}</h2>
+            <p><strong>Author:</strong> ${story.author}</p>
+            <p><strong>Genre:</strong> ${story.genre || ''}</p>
+          </div>
+          <hr>
+          <div class="row align-items-start mt-3">
+            <div class="col-md-7">
+              <p class="fw-bold text-primary">Story:</p>
+              <p style="white-space: pre-line;">${story.story}</p>
+            </div>
+            <div class="col-md-5 text-center">
+              ${story.filename ? `<img src="/static/uploads/${story.filename}" class="img-fluid" alt="Story Image">` : ''}
+            </div>
+          </div>
+        `;
+
+        // Create and append the centered Download PDF button
+        const downloadBtn = document.createElement('button');
+        downloadBtn.className = 'btn btn-success mt-4';
+        downloadBtn.innerHTML = '<i class="bi bi-download"></i> Download PDF';
+        downloadBtn.onclick = () => window.print();
+        downloadBtn.style.display = 'block';
+        downloadBtn.style.margin = '20px auto 0 auto'; // center horizontally
+        container.appendChild(downloadBtn);
+
+      } catch (err) {
+        container.innerHTML = `<p class="text-danger text-center">Error loading story.</p>`;
+        console.error(err);
+      }
+    }
+
+    window.onload = loadStory;
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

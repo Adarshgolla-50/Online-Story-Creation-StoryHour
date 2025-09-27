@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Profile - StoryHour</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    * {
+      font-family: 'Trebuchet MS', Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f8;
+      padding-top: 70px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: linear-gradient(90deg, #6C5CE7 0%, #a29bfe 100%);
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 28px;
+    }
+
+    .nav-link {
+      color: #fff !important;
+      padding: 10px 15px;
+    }
+
+    .nav-link:hover {
+      color: #FDCB6E !important;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .card {
+      max-width: 900px;
+      margin: 50px auto 20px;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 5px 25px rgba(139, 62, 217, 0.3);
+      background-color: #fff;
+    }
+
+    .profile-img {
+      width: 250px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 4px solid #6C5CE7;
+      display: block;
+      margin: 0 auto 20px auto;
+      max-width: 100%;
+    }
+
+    .user-details p {
+      margin: 8px 0;
+      font-weight: 500;
+      font-size: 16px;
+    }
+
+    .btn i {
+      margin-right: 5px;
+    }
+
+    footer {
+      background: linear-gradient(90deg, #6C5CE7 0%, #a29bfe 100%);
+      padding: 15px 0;
+      text-align: center;
+      margin-top: auto;
+    }
+
+    footer h6 {
+      color: #e9fe2b;
+      margin: 0;
+    }
+
+    footer small {
+      color: #f0f32f;
+    }
+
+    @media (max-width:768px) {
+      .profile-img {
+        width: 140px;
+        height: 140px;
+      }
+
+      .user-details h3 {
+        font-size: 22px;
+        text-align: center;
+      }
+
+      .user-details p {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Nav bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+  <div class="container">
+
+    {% if 'user_id' in session %}
+      {% set role = session.get('role') %}
+
+      <!-- Navbar Brand -->
+      {% if role == 'author' %}
+        <a class="navbar-brand d-flex align-items-center" href="{{ url_for('author_dashboard_page') }}">
+          <i class="bi bi-journal-text me-2" style="font-size: 1.5rem;"></i>StoryHour
+        </a>
+      {% elif role == 'user' %}
+        <a class="navbar-brand d-flex align-items-center" href="{{ url_for('user_dashboard_page') }}">
+          <i class="bi bi-journal-text me-2" style="font-size: 1.5rem;"></i>StoryHour
+        </a>
+      {% endif %}
+
+      <!-- Navbar Toggler -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Navbar Links -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto fw-semibold me-3 align-items-center">
+
+          {% if role == 'user' %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('user_dashboard_page') }}">
+                <i class="bi bi-house-door-fill me-1"></i> Browse Stories
+              </a>
+            </li>
+          {% elif role == 'author' %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('author_dashboard_page') }}">
+                <i class="bi bi-house-door-fill me-1"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('add_story') }}">
+                <i class="bi bi-pencil-square me-1"></i> New Story
+              </a>
+            </li>
+          {% endif %}
+
+          <!-- Profile Dropdown -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle px-3" href="#" role="button" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle me-1" style="font-size: 1.3rem;"></i>{{ session['username'] }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="bi bi-person me-1"></i> Profile</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('edit_account_page') }}"><i class="bi bi-pencil me-1"></i> Edit Account</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('change_password_page') }}"><i class="bi bi-key me-1"></i> Change Password</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-1"></i> Logout</a></li>
+            </ul>
+          </li>
+
+        </ul>
+      </div>
+
+    {% else %}
+      <!-- Not logged in -->
+      <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home') }}">
+        <i class="bi bi-journal-text me-2" style="font-size: 1.5rem;"></i>StoryHour
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto fw-semibold me-3 align-items-center">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Login</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('signup') }}">Sign Up</a></li>
+        </ul>
+      </div>
+    {% endif %}
+
+  </div>
+</nav>
+
+
+  <!-- Profile Card -->
+  <div class="card">
+    <div class="row align-items-center g-4">
+      <!-- Left: Profile Image -->
+      <div class="col-md-4 text-center mb-3 mb-md-0">
+        <img
+          src="{{ url_for('static', filename='uploads/' + user.profile_pic) if user.profile_pic else url_for('static', filename='default_avatar.png') }}"
+          alt="Profile Picture" class="profile-img">
+      </div>
+
+
+      <!-- Right: User Details -->
+      <div class="col-md-8 user-details ps-md-4">
+        <h3>{{ user.username }}</h3>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Gender:</strong> {{ user.gender }}</p>
+        <p><strong>Favorite Genre:</strong> {{ user.genre }}</p>
+        <p><strong>Experience Level:</strong> {{ user.experience_level }}</p>
+        <p><strong>Bio:</strong> {{ user.bio }}</p>
+        <p><strong>Date of Birth:</strong> {{ user.dob }}</p>
+        <p><strong>Location:</strong> {{ user.location if user.location else 'Not specified' }}</p>
+
+
+        <div class="d-flex gap-2 mt-3 flex-column flex-sm-row">
+          <a href="{{ url_for('edit_account_page') }}" class="btn btn-primary flex-fill">Edit Profile</a>
+          <form method="POST" action="{{ url_for('delete_account') }}" class="flex-fill">
+            <button type="submit" class="btn btn-danger w-100">Delete Account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <h6>© 2025 StoryHour</h6>
+    <small>All rights reserved</small>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
